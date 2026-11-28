@@ -1,0 +1,1 @@
+# StardewFPS-Cutscene60-no-config

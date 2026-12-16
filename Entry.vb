@@ -13,7 +13,6 @@ Public Class Entry
     Private _nativeSettingsCaptured As Boolean = False
 
     Private Const GameplayFps As Integer = 30
-
     Private Const CutsceneFps As Integer = 60
 
     Private Shared ReadOnly Fps30 As TimeSpan =
@@ -34,7 +33,7 @@ Public Class Entry
             AddressOf OnUpdateTicked
 
         Me.Monitor.Log(
-            "StardewFPS-Cutscene60 initialized.",
+            "StardewFPS-Cutscene60 initialized. Farm cutscenes use 30 FPS.",
             LogLevel.Info
         )
 
@@ -59,7 +58,6 @@ Public Class Entry
 
             _nativeTarget = runner.TargetElapsedTime
             _nativeFixedTimeStep = runner.IsFixedTimeStep
-
             _nativeSettingsCaptured = True
 
             Me.Monitor.Log(
@@ -69,20 +67,20 @@ Public Class Entry
 
         End If
 
-        ' Title screen keeps the game's native timing.
+        ' Restore native timing on title screen.
         If Not Context.IsWorldReady Then
 
             If runner.TargetElapsedTime <> _nativeTarget OrElse
                 runner.IsFixedTimeStep <> _nativeFixedTimeStep Then
 
                 ApplyNativeFPS(runner)
+
             End If
 
             Return
 
         End If
 
-        ' Cutscenes/events use 60 FPS. Every other in-game state uses 30 FPS.
         If ShouldUse60FPS() Then
 
             If runner.TargetElapsedTime <> Fps60 OrElse
@@ -105,7 +103,7 @@ Public Class Entry
                 Apply30FPS(runner)
 
                 Me.Monitor.Log(
-                    "Gameplay/minigame/festival FPS locked to 30.",
+                    "Gameplay/Farm cutscene/minigame/festival FPS locked to 30.",
                     LogLevel.Trace
                 )
 
@@ -121,17 +119,43 @@ Public Class Entry
 
     Private Shared Function ShouldUse60FPS() As Boolean
 
-        ' Festivals and minigames must remain at 30 FPS, even if an event is active.
+        ' Farm map cutscenes must remain at 30 FPS.
+        If IsFarmMap() Then
+            Return False
+        End If
+
+        ' Festivals must remain at 30 FPS.
         If IsFestivalActive() Then
             Return False
         End If
 
+        ' Minigames must remain at 30 FPS.
         If Game1.currentMinigame IsNot Nothing Then
             Return False
         End If
 
-        ' Ordinary events and cutscenes are locked to 60 FPS.
+        ' Ordinary cutscenes on other maps use 60 FPS.
         Return Game1.CurrentEvent IsNot Nothing OrElse Game1.eventUp
+
+    End Function
+
+    ' ==========================================
+    ' FARM MAP DETECTION
+    ' ==========================================
+
+    Private Shared Function IsFarmMap() As Boolean
+
+        Dim location = Game1.currentLocation
+
+        If location Is Nothing Then
+            Return False
+        End If
+
+        Return String.Equals(
+            location.NameOrUniqueName,
+            "Farm",
+            StringComparison.OrdinalIgnoreCase
+        )
 
     End Function
 
@@ -194,4 +218,3 @@ Public Class Entry
     End Sub
 
 End Class
-            

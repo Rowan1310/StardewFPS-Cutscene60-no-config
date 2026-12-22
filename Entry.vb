@@ -33,7 +33,7 @@ Public Class Entry
             AddressOf OnUpdateTicked
 
         Me.Monitor.Log(
-            "StardewFPS-Cutscene60 initialized. Farm and BoatTunnel cutscenes use 30 FPS.",
+            "StardewFPS-Cutscene60 initialized. Farm cutscenes use 30 FPS.",
             LogLevel.Info
         )
 
@@ -103,7 +103,7 @@ Public Class Entry
                 Apply30FPS(runner)
 
                 Me.Monitor.Log(
-                    "Gameplay/Farm/BoatTunnel cutscene/minigame/festival FPS locked to 30.",
+                    "Gameplay/Farm cutscene/minigame/festival FPS locked to 30.",
                     LogLevel.Trace
                 )
 
@@ -119,9 +119,8 @@ Public Class Entry
 
     Private Shared Function ShouldUse60FPS() As Boolean
 
-        ' Farm and Willy's Boat Tunnel cutscenes
-        ' must remain at 30 FPS.
-        If IsFarmMap() OrElse IsBoatTunnel() Then
+        ' Farm cutscenes must remain at 30 FPS.
+        If IsFarmMap() Then
             Return False
         End If
 
@@ -155,26 +154,6 @@ Public Class Entry
         Return String.Equals(
             location.NameOrUniqueName,
             "Farm",
-            StringComparison.OrdinalIgnoreCase
-        )
-
-    End Function
-
-    ' ==========================================
-    ' BOAT TUNNEL DETECTION
-    ' ==========================================
-
-    Private Shared Function IsBoatTunnel() As Boolean
-
-        Dim location = Game1.currentLocation
-
-        If location Is Nothing Then
-            Return False
-        End If
-
-        Return String.Equals(
-            location.NameOrUniqueName,
-            "BoatTunnel",
             StringComparison.OrdinalIgnoreCase
         )
 
